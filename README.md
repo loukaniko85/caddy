@@ -1,16 +1,13 @@
 # loukaniko85/caddy
 
 Custom Caddy image built for a Cloudflare Tunnel + Authelia + CrowdSec homelab
-stack. Built by GitHub Actions → GHCR; the host only pulls. One image with
-everything the stack needs — nothing to compile on the (low-RAM) host.
-
-Base: official Caddy **2.11.9** (`ARG CADDY_VERSION` in the Dockerfile).
+stack.
 
 ## Modules (xcaddy)
 
 | Module | Provides | Why it's here |
 |---|---|---|
-| `github.com/caddy-dns/cloudflare` | `dns.providers.cloudflare` | ACME **DNS-01** challenges via the Cloudflare API. Required for wildcard certs (`*.jjnas.me`); works with no inbound 80/443 (tunnel-only origin). Single API token needs Zone:Read + DNS:Edit. |
+| `github.com/caddy-dns/cloudflare` | `dns.providers.cloudflare` | ACME **DNS-01** challenges via the Cloudflare API. Required for wildcard certs; works with no inbound 80/443 (tunnel-only origin). Single API token needs Zone:Read + DNS:Edit. |
 | `github.com/hslatman/caddy-crowdsec-bouncer/http` | `http.handlers.crowdsec`, `admin.api.crowdsec`, `crowdsec` app | Inline (L7) CrowdSec bouncer: enforces ban/captcha decisions on the **real client IP** (via Caddy's trusted-proxies resolution). Stream mode pulls decisions from the Local API. |
 | `github.com/hslatman/caddy-crowdsec-bouncer/appsec` | `http.handlers.appsec` | Forwards requests to CrowdSec's AppSec component (`:7422`) for WAF inspection (virtual-patching + generic rules). |
 | `github.com/WeidiDeng/caddy-cloudflare-ip` | `http.ip_sources.cloudflare` | Keeps `trusted_proxies` in sync with Cloudflare's published IP ranges — correct `client_ip` behind the tunnel/edge, no hand-maintained CIDR lists. |
